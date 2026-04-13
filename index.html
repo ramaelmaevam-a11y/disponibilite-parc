@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Disponibilité Parc Véhicules</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg-p:#ffffff;--bg-s:#f5f5f4;--bg-t:#efefed;
+  --tx-p:#1a1a18;--tx-s:#6b6b67;--tx-t:#9a9a96;
+  --bd-l:rgba(0,0,0,0.1);--bd-m:rgba(0,0,0,0.2);
+  --r-md:8px;--r-lg:12px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg-p:#1e1e1c;--bg-s:#2a2a28;--bg-t:#181816;
+  --tx-p:#f0f0ee;--tx-s:#a0a09c;--tx-t:#6b6b67;
+  --bd-l:rgba(255,255,255,0.1);--bd-m:rgba(255,255,255,0.2);
+}}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg-t);color:var(--tx-p);font-size:14px;min-height:100vh}
+.hdr{background:var(--bg-p);border-bottom:0.5px solid var(--bd-l);position:sticky;top:0;z-index:100}
+.hdr-inner{display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;height:52px}
+.logo{font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px;color:var(--tx-p)}
+.lsq{width:28px;height:28px;background:#1D9E75;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.lsq svg{width:15px;height:15px;fill:white}
+.hdr-date{font-size:12px;color:var(--tx-t)}
+.nav{display:flex;background:var(--bg-p);border-bottom:0.5px solid var(--bd-l);padding:0 1.25rem;overflow-x:auto;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nt{padding:10px 15px;font-size:13px;color:var(--tx-s);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;user-select:none;transition:color .15s}
+.nt:hover{color:var(--tx-p)}
+.nt.on{color:#1D9E75;border-bottom-color:#1D9E75;font-weight:500}
+.pg{display:none;padding:1.25rem;max-width:1200px;margin:0 auto}
+.pg.on{display:block}
+.mg{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:10px;margin-bottom:1.25rem}
+.mc{background:var(--bg-s);border-radius:var(--r-md);padding:.875rem}
+.ml{font-size:11px;color:var(--tx-s);margin-bottom:4px}
+.mv{font-size:24px;font-weight:600}
+.card{background:var(--bg-p);border:0.5px solid var(--bd-l);border-radius:var(--r-lg);padding:1rem 1.25rem;margin-bottom:1rem}
+.sec{font-size:11px;font-weight:600;color:var(--tx-s);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
+.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:600}
+.pd{background:#E1F5EE;color:#085041}
+.pi{background:#FCEBEB;color:#791F1F}
+.pg2{background:#FAEEDA;color:#633806}
+.pr{background:#F0EFEB;color:#444441}
+.vg{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.vc{background:var(--bg-p);border:0.5px solid var(--bd-l);border-radius:var(--r-md);padding:.875rem;cursor:pointer;transition:border-color .15s}
+.vc:hover{border-color:#1D9E75}
+.vi{font-size:13px;font-weight:600;font-family:'SF Mono',Monaco,monospace;margin-bottom:5px}
+.vm{display:flex;gap:5px;align-items:center;margin-bottom:4px;flex-wrap:wrap}
+.vco{font-size:11px;color:var(--tx-s);line-height:1.4;min-height:14px}
+.zb{font-size:11px;padding:2px 7px;border-radius:var(--r-md);font-weight:500}
+.zbc{background:#E6F1FB;color:#0C447C}
+.zbs{background:#E1F5EE;color:#085041}
+.zbn{background:#FAEEDA;color:#633806}
+.fr{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:.875rem}
+.fb{padding:4px 11px;border-radius:14px;font-size:12px;cursor:pointer;border:0.5px solid var(--bd-m);background:var(--bg-p);color:var(--tx-s);user-select:none;transition:all .15s}
+.fb:hover{background:var(--bg-s)}
+.fb.fa{font-weight:500}
+.fb.faa{background:var(--bg-s);color:var(--tx-p);border-color:var(--bd-m)}
+.fb.fad{background:#E1F5EE;color:#085041;border-color:#5DCAA5}
+.fb.fai{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+.fb.fag{background:#FAEEDA;color:#633806;border-color:#EF9F27}
+.srch{padding:7px 11px;font-size:13px;border:0.5px solid var(--bd-m);border-radius:var(--r-md);background:var(--bg-s);color:var(--tx-p);outline:none}
+.srch:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.12)}
+.btn-p{padding:8px 16px;background:#1D9E75;color:white;border:none;border-radius:var(--r-md);font-size:13px;font-weight:500;cursor:pointer;transition:background .15s}
+.btn-p:hover{background:#0F6E56}
+.btn-s{padding:8px 16px;background:var(--bg-p);border:0.5px solid var(--bd-m);border-radius:var(--r-md);font-size:13px;cursor:pointer;color:var(--tx-p);transition:background .15s}
+.btn-s:hover{background:var(--bg-s)}
+.fiche{background:var(--bg-p);border:0.5px solid var(--bd-l);border-radius:var(--r-lg);padding:1.25rem;margin-bottom:1rem}
+.fh{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+.fim{font-size:17px;font-weight:600;font-family:'SF Mono',Monaco,monospace}
+.fr2{display:flex;justify-content:space-between;align-items:flex-start;padding:8px 0;border-bottom:0.5px solid var(--bd-l);font-size:13px}
+.fr2:last-child{border-bottom:none}
+.fl{color:var(--tx-s);flex-shrink:0;margin-right:8px}
+.fv{color:var(--tx-p);text-align:right;flex:1}
+.hr{display:flex;align-items:flex-start;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--bd-l);font-size:12px}
+.hr:last-child{border-bottom:none}
+.hd{color:var(--tx-s);min-width:78px;flex-shrink:0;font-size:11px}
+.hc{color:var(--tx-s);text-align:right;flex:2;font-size:11px}
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:flex-start;justify-content:center;padding:1.5rem 1rem;overflow-y:auto}
+.overlay.show{display:flex}
+.modal{background:var(--bg-p);border-radius:var(--r-lg);border:0.5px solid var(--bd-l);padding:1.5rem;width:100%;max-width:520px;margin:auto}
+.mt{font-size:15px;font-weight:600;color:var(--tx-p);margin-bottom:1.25rem}
+.ef label{font-size:12px;color:var(--tx-s);display:block;margin-bottom:5px}
+.ef input,.ef select,.ef textarea{width:100%;padding:8px 11px;font-size:13px;border:0.5px solid var(--bd-m);border-radius:var(--r-md);background:var(--bg-s);color:var(--tx-p);outline:none;font-family:inherit;margin-bottom:.875rem}
+.ef input:focus,.ef select:focus,.ef textarea:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.12)}
+.ef textarea{resize:vertical;min-height:52px}
+.statut-toggle{display:flex;gap:8px;margin-bottom:.875rem;flex-wrap:wrap}
+.st-btn{flex:1;min-width:90px;padding:10px 6px;border-radius:var(--r-md);font-size:12px;font-weight:600;cursor:pointer;border:2px solid transparent;text-align:center;transition:all .15s;user-select:none}
+.st-btn.dispo{border-color:#9FE1CB;color:#085041;background:#E1F5EE}
+.st-btn.immo{border-color:#F7C1C1;color:#791F1F;background:#FCEBEB}
+.st-btn.degrade{border-color:#FAC775;color:#633806;background:#FAEEDA}
+.st-btn.rebut{border-color:#D3D1C7;color:#444441;background:#F0EFEB}
+.st-btn.selected{border-width:2.5px;box-shadow:0 0 0 3px rgba(0,0,0,0.07)}
+.st-btn:not(.selected){opacity:.45}
+.cat-title{font-size:11px;font-weight:600;color:var(--tx-s);text-transform:uppercase;letter-spacing:.05em;margin:.875rem 0 .5rem}
+.pannes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:6px;margin-bottom:.25rem}
+.panne-chip{padding:7px 10px;border-radius:var(--r-md);font-size:12px;cursor:pointer;border:0.5px solid var(--bd-m);background:var(--bg-s);color:var(--tx-p);text-align:center;transition:all .15s;user-select:none;line-height:1.3}
+.panne-chip:hover{border-color:#1D9E75}
+.panne-chip.selected{background:#FCEBEB;border-color:#F09595;color:#791F1F;font-weight:500}
+.preview-chips{min-height:26px;margin-bottom:.875rem;display:flex;flex-wrap:wrap;gap:4px}
+.chip-tag{background:var(--bg-s);border:0.5px solid var(--bd-m);border-radius:var(--r-md);padding:3px 8px;font-size:11px;color:var(--tx-p)}
+.upd-dot{width:7px;height:7px;border-radius:50%;background:#EF9F27;display:inline-block;margin-right:4px;vertical-align:middle}
+.badge-nb{background:#FAEEDA;color:#633806;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:600;margin-left:4px;vertical-align:middle}
+.badge-new{background:#E1F5EE;color:#085041;font-size:10px;padding:1px 6px;border-radius:8px;font-weight:600;margin-left:6px;vertical-align:middle}
+.recap-zone{margin-bottom:1.25rem}
+.rz-title{font-size:11px;font-weight:600;color:var(--tx-s);text-transform:uppercase;letter-spacing:.06em;padding:5px 0;border-bottom:0.5px solid var(--bd-l);margin-bottom:.5rem}
+.rz-row{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--bd-l);font-size:12px}
+.rz-row:last-child{border-bottom:none}
+.rz-id{font-family:'SF Mono',Monaco,monospace;font-weight:600;color:var(--tx-p);min-width:82px;flex-shrink:0}
+.rz-co{color:var(--tx-s);text-align:right;flex:1}
+.copy-box{background:var(--bg-s);border:0.5px solid var(--bd-l);border-radius:var(--r-md);padding:1rem;font-size:12px;font-family:'SF Mono',Monaco,monospace;white-space:pre-wrap;color:var(--tx-p);line-height:1.6;margin-bottom:.875rem;max-height:280px;overflow-y:auto}
+.top-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:.875rem;flex-wrap:wrap;gap:8px}
+.row-actions{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+.empty{color:var(--tx-s);font-size:13px;padding:.5rem 0}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo">
+      <div class="lsq"><svg viewBox="0 0 15 15"><rect x="1" y="1" width="5.5" height="5.5" rx="1.2"/><rect x="8.5" y="1" width="5.5" height="5.5" rx="1.2"/><rect x="1" y="8.5" width="5.5" height="5.5" rx="1.2"/><rect x="8.5" y="8.5" width="5.5" height="5.5" rx="1.2"/></svg></div>
+      Disponibilité parc
+    </div>
+    <span class="hdr-date" id="today-lbl"></span>
+  </div>
+  <nav class="nav">
+    <div class="nt on" onclick="goPage('global',this)">Vue globale</div>
+    <div class="nt" onclick="goPage('cacem',this)">CACEM</div>
+    <div class="nt" onclick="goPage('caesm',this)">CAESM</div>
+    <div class="nt" onclick="goPage('capnm',this)">CAP NORD</div>
+    <div class="nt" onclick="goPage('fiches',this)">Fiches</div>
+    <div class="nt" onclick="goPage('recap',this)">Récap du jour <span class="badge-nb" id="recap-count" style="display:none">0</span></div>
+  </nav>
+</div>
+
+<div id="pg-global" class="pg on">
+  <div class="mg" id="m-global"></div>
+  <div class="card">
+    <div class="top-row">
+      <div class="sec" style="margin:0">Tous les véhicules</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <input class="srch" id="s-global" placeholder="Immatriculation..." oninput="renderGrid('global')" style="width:155px">
+        <button class="btn-s" onclick="openAdd()">+ Ajouter</button>
+      </div>
+    </div>
+    <div class="fr" id="f-global">
+      <button class="fb fa faa" onclick="setF('global','TOUS',this)">Tous</button>
+      <button class="fb" onclick="setF('global','DISPONIBLE',this)">Disponibles</button>
+      <button class="fb" onclick="setF('global','IMMOBILISE',this)">Immobilisés</button>
+      <button class="fb" onclick="setF('global','DEGRADE',this)">Dégradés</button>
+      <button class="fb" onclick="setF('global','REBUT',this)">Rebuts</button>
+    </div>
+    <div class="vg" id="g-global"></div>
+  </div>
+</div>
+
+<div id="pg-cacem" class="pg">
+  <div class="mg" id="m-cacem"></div>
+  <div class="card">
+    <div class="top-row">
+      <div class="sec" style="margin:0">Véhicules CACEM</div>
+      <input class="srch" id="s-cacem" placeholder="Immatriculation..." oninput="renderGrid('cacem')" style="width:155px">
+    </div>
+    <div class="fr" id="f-cacem">
+      <button class="fb fa faa" onclick="setF('cacem','TOUS',this)">Tous</button>
+      <button class="fb" onclick="setF('cacem','DISPONIBLE',this)">Disponibles</button>
+      <button class="fb" onclick="setF('cacem','IMMOBILISE',this)">Immobilisés</button>
+      <button class="fb" onclick="setF('cacem','DEGRADE',this)">Dégradés</button>
+    </div>
+    <div class="vg" id="g-cacem"></div>
+  </div>
+</div>
+
+<div id="pg-caesm" class="pg">
+  <div class="mg" id="m-caesm"></div>
+  <div class="card">
+    <div class="top-row">
+      <div class="sec" style="margin:0">Véhicules CAESM</div>
+      <input class="srch" id="s-caesm" placeholder="Immatriculation..." oninput="renderGrid('caesm')" style="width:155px">
+    </div>
+    <div class="fr" id="f-caesm">
+      <button class="fb fa faa" onclick="setF('caesm','TOUS',this)">Tous</button>
+      <button class="fb" onclick="setF('caesm','DISPONIBLE',this)">Disponibles</button>
+      <button class="fb" onclick="setF('caesm','IMMOBILISE',this)">Immobilisés</button>
+      <button class="fb" onclick="setF('caesm','DEGRADE',this)">Dégradés</button>
+    </div>
+    <div class="vg" id="g-caesm"></div>
+  </div>
+</div>
+
+<div id="pg-capnm" class="pg">
+  <div class="mg" id="m-capnm"></div>
+  <div class="card">
+    <div class="top-row">
+      <div class="sec" style="margin:0">Véhicules CAP NORD</div>
+      <input class="srch" id="s-capnm" placeholder="Immatriculation..." oninput="renderGrid('capnm')" style="width:155px">
+    </div>
+    <div class="fr" id="f-capnm">
+      <button class="fb fa faa" onclick="setF('capnm','TOUS',this)">Tous</button>
+      <button class="fb" onclick="setF('capnm','DISPONIBLE',this)">Disponibles</button>
+      <button class="fb" onclick="setF('capnm','IMMOBILISE',this)">Immobilisés</button>
+      <button class="fb" onclick="setF('capnm','DEGRADE',this)">Dégradés</button>
+    </div>
+    <div class="vg" id="g-capnm"></div>
+  </div>
+</div>
+
+<div id="pg-fiches" class="pg">
+  <div id="fiche-detail"><div class="empty">Sélectionne un véhicule pour afficher sa fiche.</div></div>
+</div>
+
+<div id="pg-recap" class="pg">
+  <div class="card">
+    <div class="top-row">
+      <div class="sec" style="margin:0">Modifications du jour — <span id="recap-date"></span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-s" onclick="buildCopy('global')">Copier tout</button>
+        <button class="btn-p" onclick="buildCopy('zone')">Copier par zone</button>
+      </div>
+    </div>
+    <div id="recap-empty" class="empty" style="display:none">Aucune modification aujourd'hui.</div>
+    <div id="recap-list"></div>
+  </div>
+  <div id="copy-card" class="card" style="display:none">
+    <div class="sec">Aperçu — prêt à copier-coller</div>
+    <div class="copy-box" id="copy-preview"></div>
+    <button class="btn-p" id="copy-btn" onclick="doCopy()">Copier dans le presse-papier</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeIf(event)">
+  <div class="modal" id="modal-inner"></div>
+</div>
+
+<script>
+const todayD = new Date();
+const todayStr = todayD.toLocaleDateString('fr-FR');
+document.getElementById('today-lbl').textContent = todayStr;
+document.getElementById('recap-date').textContent = todayStr;
+
+const STATUTS = ['DISPONIBLE','IMMOBILISE','DEGRADE','REBUT'];
+const ZONES = ['CACEM','CAESM','CAP NORD'];
+const pCls = {DISPONIBLE:'pd',IMMOBILISE:'pi',DEGRADE:'pg2',REBUT:'pr'};
+const zbCls = {'CACEM':'zbc','CAESM':'zbs','CAP NORD':'zbn'};
+const filtSt = {global:'TOUS',cacem:'TOUS',caesm:'TOUS',capnm:'TOUS'};
+
+const PANNES = {
+  'Moteur & transmission':[
+    'Défaut moteur','Défaut boite de vitesse (BV)','Défaut embrayage',
+    'Surchauffe moteur','Anomalie moteur','Défaut démarrage',
+    'Défaut injection','Défaut AdBlue','Perte de puissance'
+  ],
+  'Hydraulique & pneumatique':[
+    'Pompe hydraulique HS','Problème de pression','Fuite hydraulique',
+    "Fuite d'air",'Défaut bloc pneumatique','Vérin HS',
+    'Défaut commande équipement'
+  ],
+  'Freinage & direction':[
+    'Défaut freinage','Défaut ABS','Défaut direction',
+    'Train avant instable','Essieu directionnel HS','Refus CT',
+    'CT HS','Défaut suspension'
+  ],
+  'Carrosserie & équipement':[
+    'Défaut marche pieds','Défaut éclairage','Défaut équipement',
+    'Grue HS','Pelle HS','Trémie HS','Sinistre',
+    'Défaut caisson','Pare-chocs endommagé'
+  ],
+  'Électronique':[
+    'Défaut électrique','Court-circuit','Défaut calculateur',
+    'Défaut capteur','Anomalie tableau de bord'
+  ]
+};
+
+const INIT_DATA = [
+  {id:'EJ428BA',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut électrique + CT HS'},
+  {id:'EL745GW',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'EL973RJ',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV) + CT HS'},
+  {id:'EL459RK',zone:'CACEM',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'EN871ZC',zone:'CACEM',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'FJ591JD',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'FR351VN',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Anomalie moteur + CT HS'},
+  {id:'FR631VN',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'FS231SJ',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut équipement'},
+  {id:'FW122FJ',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'FX974KZ',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV) + CT HS'},
+  {id:'FY202BY',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GC119ZF',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Refus CT + Défaut boite de vitesse (BV)'},
+  {id:'GD444AM',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GE047DN',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut AdBlue + Défaut commande équipement'},
+  {id:'GE240DT',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV) + CT HS'},
+  {id:'GE911DM',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut AdBlue'},
+  {id:'GH405ZY',zone:'CACEM',statut:'DEGRADE',commentaire:'Défaut éclairage'},
+  {id:'GL002KX',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL601ZT',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL617ZT',zone:'CACEM',statut:'DEGRADE',commentaire:''},
+  {id:'GL943EJ',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GM377ML',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GN062GN',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GN455PQ',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GN959GM',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut direction + Défaut suspension'},
+  {id:'GP028MM',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP118MM',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP138ML',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP385MK',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP401ML',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Court-circuit'},
+  {id:'GP505KH',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Perte de puissance'},
+  {id:'GP655KH',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP706BK',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP793MK',zone:'CACEM',statut:'DEGRADE',commentaire:'Essieu directionnel HS'},
+  {id:'GQ209XW',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GT903EM',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GY007YS',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GY271VQ',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'HA387ND',zone:'CACEM',statut:'DISPONIBLE',commentaire:''},
+  {id:'CP742HN',zone:'CACEM',statut:'REBUT',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'CP834FW',zone:'CACEM',statut:'REBUT',commentaire:'CT HS + Fuite hydraulique'},
+  {id:'EK112GF',zone:'CACEM',statut:'REBUT',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'EL385RH',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'EL812RH',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'EL855TC',zone:'CACEM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV) + Défaut freinage'},
+  {id:'EH379NM',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'EM131MB',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'EN878ZC',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'FJ183JE',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'FJ471JF',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'FP954VV',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL566RY',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'GZ074PR',zone:'CAESM',statut:'DISPONIBLE',commentaire:''},
+  {id:'CP001HG',zone:'CAESM',statut:'IMMOBILISE',commentaire:"Fuite d'air + CT HS"},
+  {id:'CP229HG',zone:'CAESM',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'CP534FX',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Essieu directionnel HS + Perte de puissance + CT HS'},
+  {id:'CP651ET',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut bloc pneumatique'},
+  {id:'CP669ET',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'CP672ET',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut freinage + Défaut ABS'},
+  {id:'CP675ET',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'CW708YX',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Pompe hydraulique HS + CT HS'},
+  {id:'CX378AG',zone:'CAESM',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'CX381AG',zone:'CAESM',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'EE457LS',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Pompe hydraulique HS + CT HS'},
+  {id:'EN822NG',zone:'CAESM',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'FG098RR',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut embrayage'},
+  {id:'FG790RR',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Refus CT'},
+  {id:'FJ251JD',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut direction'},
+  {id:'FJ390JF',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Refus CT + Défaut équipement'},
+  {id:'FJ494JF',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut moteur + CT HS'},
+  {id:'FJ519JF',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'FJ549JF',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Immobilisé usine'},
+  {id:'FJ566JF',zone:'CAESM',statut:'IMMOBILISE',commentaire:'Défaut moteur + CT HS'},
+  {id:'CX375AG',zone:'CAESM',statut:'REBUT',commentaire:'Défaut boite de vitesse (BV) + CT HS'},
+  {id:'FX799RL',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GD029NH',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GD106NC',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GD121JV',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GD203NJ',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GD549NH',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GD853NJ',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GH387VG',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GJ194XR',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GK445KT',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL646ZT',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL715SJ',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL836XM',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GL959EJ',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GM194HN',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GM649RE',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GN336BY',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GN525BY',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP406GB',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP417GB',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP430GB',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP631ML',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GP707BK',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'GT144MY',zone:'CAP NORD',statut:'DISPONIBLE',commentaire:''},
+  {id:'EN987NG',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Défaut marche pieds'},
+  {id:'GD821QL',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Perte de puissance'},
+  {id:'GJ374LA',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Défaut éclairage'},
+  {id:'GL219XN',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Défaut équipement'},
+  {id:'GL691KW',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Défaut marche pieds'},
+  {id:'GM869HM',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Défaut injection'},
+  {id:'GQ563XW',zone:'CAP NORD',statut:'DEGRADE',commentaire:'Défaut boite de vitesse (BV)'},
+  {id:'CX386AG',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Vérin HS + Défaut démarrage + CT HS'},
+  {id:'EF151AX',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Surchauffe moteur + CT HS'},
+  {id:'EL014GX',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Surchauffe moteur'},
+  {id:'EL026GX',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Problème de pression + Train avant instable'},
+  {id:'EL041GX',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Défaut AdBlue + Défaut équipement + CT HS'},
+  {id:'GD183NK',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Défaut démarrage + CT HS'},
+  {id:'GD536NJ',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Défaut boite de vitesse (BV) + CT HS'},
+  {id:'GG285RB',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Défaut suspension'},
+  {id:'GL630ZT',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Défaut calculateur'},
+  {id:'GL950EJ',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Sinistre + CT HS'},
+  {id:'GP710BK',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Défaut équipement'},
+  {id:'GQ864XV',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'Sinistre'},
+  {id:'BZ385LQ',zone:'CAP NORD',statut:'IMMOBILISE',commentaire:'CT HS'},
+  {id:'BL906LK',zone:'CAP NORD',statut:'REBUT',commentaire:'Défaut boite de vitesse (BV) + CT HS'},
+  {id:'CP508YS',zone:'CAP NORD',statut:'REBUT',commentaire:'Train avant instable'}
+];
+
+let vehicles = [];
+let copyTxt = '';
+let editStatut = 'DISPONIBLE';
+let selectedPannes = [];
+
+function init(){
+  try{
+    const raw = localStorage.getItem('dispo_parc_v2');
+    if(raw) vehicles = JSON.parse(raw);
+    else reset();
+  }catch(e){ reset(); }
+  renderAll(); updateBadge();
+}
+
+function reset(){
+  vehicles = INIT_DATA.map(v=>({...v, updatedToday:false, history:[{date:todayStr, statut:v.statut, commentaire:v.commentaire}]}));
+}
+
+function save(){
+  try{ localStorage.setItem('dispo_parc_v2', JSON.stringify(vehicles)); }catch(e){}
+}
+
+function getStats(list){
+  const d=list.filter(v=>v.statut==='DISPONIBLE').length;
+  const i=list.filter(v=>v.statut==='IMMOBILISE').length;
+  const g=list.filter(v=>v.statut==='DEGRADE').length;
+  const r=list.filter(v=>v.statut==='REBUT').length;
+  const t=list.length;
+  return{d,i,g,r,t,taux:t?Math.round(d/t*100):0};
+}
+
+function renderMetrics(id, list){
+  const s=getStats(list);
+  document.getElementById(id).innerHTML=`
+    <div class="mc"><div class="ml">Total parc</div><div class="mv">${s.t}</div></div>
+    <div class="mc"><div class="ml">Disponibles</div><div class="mv" style="color:#1D9E75">${s.d}</div></div>
+    <div class="mc"><div class="ml">Taux dispo</div><div class="mv" style="color:${s.taux>=50?'#1D9E75':s.taux>=35?'#BA7517':'#E24B4A'}">${s.taux}%</div></div>
+    <div class="mc"><div class="ml">Immobilisés</div><div class="mv" style="color:#E24B4A">${s.i}</div></div>
+    <div class="mc"><div class="ml">Dégradés</div><div class="mv" style="color:#BA7517">${s.g}</div></div>
+    <div class="mc"><div class="ml">Rebuts</div><div class="mv" style="color:#888780">${s.r}</div></div>`;
+}
+
+function filtList(zone, filt, srch){
+  return vehicles.filter(v=>{
+    const zm = zone==='global'?true:(zone==='cacem'?v.zone==='CACEM':zone==='caesm'?v.zone==='CAESM':v.zone==='CAP NORD');
+    return zm && (filt==='TOUS'||v.statut===filt) && (!srch||v.id.toLowerCase().includes(srch.toLowerCase()));
+  });
+}
+
+function vCard(v){
+  const dot = v.updatedToday ? '<span class="upd-dot"></span>' : '';
+  return `<div class="vc" onclick="openFiche('${v.id}')">
+    <div class="vi">${dot}${v.id}</div>
+    <div class="vm"><span class="zb ${zbCls[v.zone]||''}">${v.zone}</span><span class="pill ${pCls[v.statut]||'pr'}">${v.statut}</span></div>
+    <div class="vco">${v.commentaire||'—'}</div>
+  </div>`;
+}
+
+function renderGrid(zone){
+  const srch=(document.getElementById('s-'+zone)||{}).value||'';
+  const list=filtList(zone,filtSt[zone],srch);
+  const g=document.getElementById('g-'+zone);
+  if(g) g.innerHTML=list.length?list.map(vCard).join(''):'<div class="empty">Aucun véhicule</div>';
+}
+
+function renderAll(){
+  renderMetrics('m-global', vehicles); renderGrid('global');
+  ['cacem','caesm','capnm'].forEach(z=>{
+    const zn = z==='capnm'?'CAP NORD':z.toUpperCase();
+    renderMetrics('m-'+z, vehicles.filter(v=>v.zone===zn));
+    renderGrid(z);
+  });
+}
+
+function updateBadge(){
+  const n=vehicles.filter(v=>v.updatedToday).length;
+  const b=document.getElementById('recap-count');
+  b.textContent=n; b.style.display=n>0?'':'none';
+}
+
+function setF(zone, val, btn){
+  filtSt[zone]=val;
+  document.querySelectorAll('#f-'+zone+' .fb').forEach(b=>b.classList.remove('fa','faa','fad','fai','fag'));
+  btn.classList.add('fa');
+  const m={TOUS:'faa',DISPONIBLE:'fad',IMMOBILISE:'fai',DEGRADE:'fag'};
+  btn.classList.add(m[val]||'faa');
+  renderGrid(zone);
+}
+
+function goPage(name, tab){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(t=>t.classList.remove('on'));
+  document.getElementById('pg-'+name).classList.add('on');
+  if(tab) tab.classList.add('on');
+  if(name==='recap') renderRecap();
+}
+
+function openFiche(id){
+  const v=vehicles.find(x=>x.id===id);
+  if(!v) return;
+  const tabs=document.querySelectorAll('.nt');
+  goPage('fiches', tabs[4]);
+  const hist=(v.history||[]).slice().reverse().slice(0,25);
+  document.getElementById('fiche-detail').innerHTML=`
+    <div class="fiche">
+      <div class="fh">
+        <div class="fim">${v.id}${v.updatedToday?'<span class="badge-new">Modifié auj.</span>':''}</div>
+        <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+          <span class="zb ${zbCls[v.zone]||''}">${v.zone}</span>
+          <span class="pill ${pCls[v.statut]||'pr'}">${v.statut}</span>
+        </div>
+      </div>
+      <div class="fr2"><span class="fl">Zone</span><span class="fv">${v.zone}</span></div>
+      <div class="fr2"><span class="fl">Statut</span><span class="fv"><span class="pill ${pCls[v.statut]||'pr'}">${v.statut}</span></span></div>
+      <div class="fr2"><span class="fl">Motif</span><span class="fv" style="max-width:60%">${v.commentaire||'—'}</span></div>
+      <div class="fr2"><span class="fl">Dernière MàJ</span><span class="fv">${hist.length?hist[0].date:'—'}</span></div>
+      <div class="row-actions">
+        <button class="btn-p" onclick="openEdit('${v.id}')">Mettre à jour</button>
+        <button class="btn-s" onclick="goPage('global',document.querySelector('.nt'))">Retour</button>
+      </div>
+    </div>
+    <div class="fiche">
+      <div class="sec">Historique</div>
+      ${hist.length ? hist.map(h=>`<div class="hr">
+        <span class="hd">${h.date}</span>
+        <span style="flex:1"><span class="pill ${pCls[h.statut]||'pr'}">${h.statut}</span></span>
+        <span class="hc">${h.commentaire||''}</span>
+      </div>`).join('') : '<div class="empty">Aucun historique</div>'}
+    </div>`;
+}
+
+function pannesHtml(sel){
+  return Object.entries(PANNES).map(([cat,items])=>`
+    <div class="cat-title">${cat}</div>
+    <div class="pannes-grid">
+      ${items.map(p=>`<div class="panne-chip${sel.includes(p)?' selected':''}" onclick="togglePanne(this,'${p.replace(/'/g,"\\'")}')">${p}</div>`).join('')}
+    </div>`).join('');
+}
+
+function openEdit(id){
+  const v=vehicles.find(x=>x.id===id);
+  if(!v) return;
+  editStatut=v.statut;
+  selectedPannes=v.commentaire ? v.commentaire.split(' + ').map(s=>s.trim()).filter(Boolean) : [];
+  const showPannes = editStatut !== 'DISPONIBLE';
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="mt">Mise à jour — ${v.id}</div>
+    <div class="ef">
+      <label>Statut</label>
+      <div class="statut-toggle">
+        <div class="st-btn dispo${editStatut==='DISPONIBLE'?' selected':''}" onclick="selectStatut('DISPONIBLE',this)">Disponible</div>
+        <div class="st-btn immo${editStatut==='IMMOBILISE'?' selected':''}" onclick="selectStatut('IMMOBILISE',this)">Immobilisé</div>
+        <div class="st-btn degrade${editStatut==='DEGRADE'?' selected':''}" onclick="selectStatut('DEGRADE',this)">Dégradé</div>
+        <div class="st-btn rebut${editStatut==='REBUT'?' selected':''}" onclick="selectStatut('REBUT',this)">Rebut</div>
+      </div>
+      <div id="pannes-wrap" style="display:${showPannes?'block':'none'}">
+        <label>Motif(s) — clique pour sélectionner</label>
+        ${pannesHtml(selectedPannes)}
+        <label style="margin-top:.5rem">Précision libre (optionnel)</label>
+        <input id="e-libre" type="text" placeholder="ex. attente pièce, prise en charge GIC..." value="">
+      </div>
+      <label>Sélection actuelle</label>
+      <div class="preview-chips" id="preview"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-p" onclick="saveEdit('${id}')">Enregistrer</button>
+        <button class="btn-s" onclick="closeModal()">Annuler</button>
+      </div>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+  updatePreview();
+}
+
+function openAdd(){
+  editStatut='DISPONIBLE'; selectedPannes=[];
+  document.getElementById('modal-inner').innerHTML=`
+    <div class="mt">Ajouter un véhicule</div>
+    <div class="ef">
+      <label>Immatriculation</label>
+      <input id="a-id" type="text" placeholder="ex. GP123AB" style="text-transform:uppercase">
+      <label>Zone</label>
+      <select id="a-zone">${ZONES.map(z=>`<option>${z}</option>`).join('')}</select>
+      <label>Statut</label>
+      <div class="statut-toggle">
+        <div class="st-btn dispo selected" onclick="selectStatut('DISPONIBLE',this)">Disponible</div>
+        <div class="st-btn immo" onclick="selectStatut('IMMOBILISE',this)">Immobilisé</div>
+        <div class="st-btn degrade" onclick="selectStatut('DEGRADE',this)">Dégradé</div>
+        <div class="st-btn rebut" onclick="selectStatut('REBUT',this)">Rebut</div>
+      </div>
+      <div id="pannes-wrap" style="display:none">
+        <label>Motif(s)</label>
+        ${pannesHtml([])}
+        <label style="margin-top:.5rem">Précision libre</label>
+        <input id="e-libre" type="text" placeholder="ex. CT HS, attente pièce...">
+      </div>
+      <label>Sélection actuelle</label>
+      <div class="preview-chips" id="preview"></div>
+      <div style="display:flex;gap:8px">
+        <button class="btn-p" onclick="addVeh()">Ajouter</button>
+        <button class="btn-s" onclick="closeModal()">Annuler</button>
+      </div>
+    </div>`;
+  document.getElementById('overlay').classList.add('show');
+  updatePreview();
+}
+
+function selectStatut(val, btn){
+  editStatut=val;
+  document.querySelectorAll('.st-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  const pw=document.getElementById('pannes-wrap');
+  if(pw) pw.style.display = val==='DISPONIBLE' ? 'none' : 'block';
+  updatePreview();
+}
+
+function togglePanne(chip, panne){
+  const idx=selectedPannes.indexOf(panne);
+  if(idx>=0){ selectedPannes.splice(idx,1); chip.classList.remove('selected'); }
+  else { selectedPannes.push(panne); chip.classList.add('selected'); }
+  updatePreview();
+}
+
+document.addEventListener('input', e=>{ if(e.target.id==='e-libre') updatePreview(); });
+
+function updatePreview(){
+  const libre=(document.getElementById('e-libre')||{}).value||'';
+  const all=[...selectedPannes,...(libre.trim()?[libre.trim()]:[])];
+  const el=document.getElementById('preview');
+  if(!el) return;
+  el.innerHTML = all.length
+    ? all.map(p=>`<span class="chip-tag">${p}</span>`).join('')
+    : '<span style="font-size:12px;color:var(--tx-t)">Aucun motif sélectionné</span>';
+}
+
+function getComment(){
+  const libre=(document.getElementById('e-libre')||{}).value||'';
+  const all=[...selectedPannes,...(libre.trim()?[libre.trim()]:[])];
+  return all.join(' + ');
+}
+
+function saveEdit(id){
+  const v=vehicles.find(x=>x.id===id);
+  if(!v) return;
+  v.statut=editStatut;
+  v.commentaire=getComment();
+  v.updatedToday=true;
+  if(!v.history) v.history=[];
+  v.history.push({date:todayStr, statut:v.statut, commentaire:v.commentaire});
+  closeModal(); save(); renderAll(); updateBadge(); openFiche(id);
+}
+
+function addVeh(){
+  const id=(document.getElementById('a-id').value||'').trim().toUpperCase();
+  if(!id) return;
+  if(vehicles.find(v=>v.id===id)){ alert('Véhicule déjà présent'); return; }
+  const zone=document.getElementById('a-zone').value;
+  const comm=getComment();
+  vehicles.push({id, zone, statut:editStatut, commentaire:comm, updatedToday:true,
+    history:[{date:todayStr, statut:editStatut, commentaire:comm}]});
+  closeModal(); save(); renderAll(); updateBadge();
+}
+
+function closeModal(){ document.getElementById('overlay').classList.remove('show'); }
+function closeIf(e){ if(e.target===document.getElementById('overlay')) closeModal(); }
+
+function renderRecap(){
+  const updated=vehicles.filter(v=>v.updatedToday);
+  const el=document.getElementById('recap-list');
+  const empty=document.getElementById('recap-empty');
+  document.getElementById('copy-card').style.display='none';
+  if(!updated.length){ empty.style.display='block'; el.innerHTML=''; return; }
+  empty.style.display='none';
+  const byZone={};
+  updated.forEach(v=>{ if(!byZone[v.zone]) byZone[v.zone]=[]; byZone[v.zone].push(v); });
+  el.innerHTML=Object.entries(byZone).map(([zone,list])=>`
+    <div class="recap-zone">
+      <div class="rz-title">${zone} — ${list.length} véhicule${list.length>1?'s':''} modifié${list.length>1?'s':''}</div>
+      ${list.map(v=>`<div class="rz-row">
+        <span class="rz-id">${v.id}</span>
+        <span><span class="pill ${pCls[v.statut]||'pr'}">${v.statut}</span></span>
+        <span class="rz-co">${v.commentaire||''}</span>
+      </div>`).join('')}
+    </div>`).join('');
+}
+
+function buildCopy(mode){
+  const updated=vehicles.filter(v=>v.updatedToday);
+  if(!updated.length){ alert("Aucune modification aujourd'hui."); return; }
+  const byZone={};
+  updated.forEach(v=>{ if(!byZone[v.zone]) byZone[v.zone]=[]; byZone[v.zone].push(v); });
+  if(mode==='zone'){
+    const zone=Object.keys(byZone)[0];
+    const list=byZone[zone];
+    const s=getStats(vehicles.filter(v=>v.zone===zone));
+    copyTxt=`DISPONIBILITÉ VÉHICULES — ${zone}\n${todayStr}\n${'─'.repeat(36)}\n\nTaux : ${s.taux}%  |  Disponibles : ${s.d} / ${s.t}\n\n`;
+    STATUTS.forEach(st=>{
+      const sub=list.filter(v=>v.statut===st);
+      if(sub.length){ copyTxt+=`${st} :\n${sub.map(v=>`  ${v.id}${v.commentaire?' — '+v.commentaire:''}`).join('\n')}\n\n`; }
+    });
+  } else {
+    copyTxt=`RÉCAPITULATIF DISPONIBILITÉ — ${todayStr}\n${'─'.repeat(36)}\n`;
+    Object.entries(byZone).forEach(([zone,list])=>{
+      copyTxt+=`\n▸ ${zone}\n`;
+      list.forEach(v=>{ copyTxt+=`  ${v.id} — ${v.statut}${v.commentaire?' ('+v.commentaire+')':''}\n`; });
+    });
+    const s=getStats(vehicles);
+    copyTxt+=`\n${'─'.repeat(36)}\nTotal : ${s.t}  |  Dispo : ${s.d} (${s.taux}%)  |  Immo : ${s.i}  |  Dégradés : ${s.g}`;
+  }
+  document.getElementById('copy-preview').textContent=copyTxt;
+  document.getElementById('copy-card').style.display='block';
+  document.getElementById('copy-card').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function doCopy(){
+  if(!copyTxt) return;
+  navigator.clipboard.writeText(copyTxt).then(()=>{
+    const btn=document.getElementById('copy-btn');
+    btn.textContent='✓ Copié !';
+    setTimeout(()=>{ btn.textContent='Copier dans le presse-papier'; }, 2200);
+  }).catch(()=>{});
+}
+
+init();
+</script>
+</body>
+</html>
